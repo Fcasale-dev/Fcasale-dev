@@ -247,6 +247,25 @@ def uptime(inicio):
     return f"{s(anos, 'year', 'years')}, {s(meses, 'month', 'months')}, {s(dias, 'day', 'days')}"
 
 
+def contribuicoes_ultimo_ano():
+    """Contribuições dos últimos 12 meses (o número do gráfico verde do perfil).
+    Só existe na API GraphQL, que exige token: na Action o GITHUB_TOKEN já vem pronto;
+    para rodar no seu PC use: GITHUB_TOKEN=$(gh auth token) python3 gerar_readme.py
+    Commits em repositórios privados só entram se 'Private contributions' estiver
+    ativado em Contribution settings, no seu perfil."""
+    token = os.environ.get("GITHUB_TOKEN")
+    if not token:
+        return "-"
+    consulta = ('{ user(login: "%s") { contributionsCollection '
+                '{ contributionCalendar { totalContributions } } } }' % USUARIO)
+    req = urllib.request.Request(
+        "https://api.github.com/graphql", data=json.dumps({"query": consulta}).encode(),
+        headers={"Authorization": f"Bearer {token}", "User-Agent": "readme-generator"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        dados = json.load(r)
+    return dados["data"]["user"]["contributionsCollection"]["contributionCalendar"]["totalContributions"]
+
+
 def api(url):
     req = urllib.request.Request(url, headers={"User-Agent": "readme-generator"})
     token = os.environ.get("GITHUB_TOKEN")
@@ -258,7 +277,7 @@ def api(url):
 
 def estatisticas():
     """Tudo aqui é buscado na API do GitHub a cada execução: nada para editar à mão."""
-    vazio = {"Repos": "-", "Commits": "-", "Followers": "-", "Since": "-", "Top": "-"}
+    vazio = {"Repos": "-", "Commits": "-", "Followers": "-", "Contrib": "-", "Top": "-"}
     try:
         user = api(f"https://api.github.com/users/{USUARIO}")
         repos, pagina = [], 1
@@ -272,6 +291,10 @@ def estatisticas():
             commits = api(f"https://api.github.com/search/commits?q=author:{USUARIO}&per_page=1")["total_count"]
         except Exception:
             commits = "-"
+        try:
+            contrib = contribuicoes_ultimo_ano()
+        except Exception:
+            contrib = "-"
         # linguagens mais usadas = linguagem principal dos seus repositórios (sem forks)
         contagem = {}
         for r in repos:
@@ -282,7 +305,7 @@ def estatisticas():
             "Repos": user.get("public_repos", 0),
             "Commits": commits,
             "Followers": user.get("followers", 0),
-            "Since": user.get("created_at", "-")[:4],
+            "Contrib": contrib,
             "Top": ", ".join(top) or "-",
         }
     except Exception as e:  # sem internet / limite da API
@@ -333,7 +356,7 @@ def construir_linhas(stats):
             linhas.append(linha_item(item[1], valor))
         elif tipo == "stats":
             linhas.append(linha_dupla(("Repos", stats["Repos"]), ("Commits", stats["Commits"])))
-            linhas.append(linha_dupla(("Followers", stats["Followers"]), ("On GitHub since", stats["Since"])))
+            linhas.append(linha_dupla(("Followers", stats["Followers"]), ("Contributions (1y)", stats["Contrib"])))
             linhas.append(linha_item("Top Languages", stats["Top"]))
     return linhas
 
