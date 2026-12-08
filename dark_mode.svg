@@ -107,6 +107,6 @@ text,tspan{white-space:pre;}
 <tspan x="472" y="470"><tspan class="text">- GitHub Stats </tspan><tspan class="dots">-----------------------------------------------</tspan></tspan>
 <tspan x="472" y="490"><tspan class="dots">. </tspan><tspan class="key">Repos</tspan><tspan class="text">:</tspan><tspan class="dots"> .................. </tspan><tspan class="value">18</tspan><tspan class="text"> | </tspan><tspan class="key">Commits</tspan><tspan class="text">:</tspan><tspan class="dots"> ................ </tspan><tspan class="value">245</tspan></tspan>
 <tspan x="472" y="510"><tspan class="dots">. </tspan><tspan class="key">Followers</tspan><tspan class="text">:</tspan><tspan class="dots"> ............... </tspan><tspan class="value">2</tspan><tspan class="text"> | </tspan><tspan class="key">On GitHub since</tspan><tspan class="text">:</tspan><tspan class="dots"> ....... </tspan><tspan class="value">2023</tspan></tspan>
-<tspan x="472" y="530"><tspan class="dots">. </tspan><tspan class="key">Top Languages</tspan><tspan class="text">:</tspan><tspan class="dots"> ...................... </tspan><tspan class="value">HTML, JavaScript, Java</tspan></tspan>
+<tspan x="472" y="530"><tspan class="dots">. </tspan><tspan class="key">Top Languages</tspan><tspan class="text">:</tspan><tspan class="dots"> .................... </tspan><tspan class="value">HTML, Python, JavaScript</tspan></tspan>
 </text>
 </svg>
