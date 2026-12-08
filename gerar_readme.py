@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Gera dark_mode.svg e light_mode.svg: retrato ASCII (a partir de foto.png)
-ao lado de um painel de informações no estilo neofetch.
+Gera dark_mode.svg e light_mode.svg: uma mesa vista de cima em ASCII
+(teclado, caneca, bloco de anotações, celular e mouse) ao lado de um painel
+de informações no estilo neofetch. Só usa a biblioteca padrão do Python.
 
 Uso:
     python3 gerar_readme.py            # usa a API pública do GitHub para as estatísticas
@@ -15,10 +16,7 @@ import os
 import urllib.request
 from html import escape
 
-from PIL import Image, ImageEnhance, ImageOps, ImageDraw, ImageFilter
-
 USUARIO = "Fcasale-dev"
-FOTO = "foto.png"
 
 # ---- Configuração do painel -------------------------------------------------
 # Data de início usada no "Uptime" (troque pela sua data de nascimento).
@@ -52,98 +50,184 @@ PERFIL = [
 ]
 
 LARGURA_PAINEL = 62          # caracteres por linha do painel
-ASCII_COLS, ASCII_ROWS = 100, 72
-ASCII_FONTE, ASCII_LINHA = 7, 7.5   # px
+DESENHO_FONTE, DESENHO_LINHA = 9, 10.8   # px (fonte e altura de linha do desenho)
 
 TEMAS = {
     "dark_mode.svg": dict(bg="#161b22", text="#c9d1d9", key="#ffa657",
                           value="#a5d6ff", dots="#616e7f", add="#3fb950",
-                          sub="#f85149", ascii="#c9d1d9"),
+                          borda="#8b949e"),
     "light_mode.svg": dict(bg="#f6f8fa", text="#24292f", key="#953800",
                            value="#0a3069", dots="#c2cfde", add="#1a7f37",
-                           sub="#cf222e", ascii="#24292f"),
+                           borda="#57606a"),
 }
 
-# ---- Retrato ASCII ----------------------------------------------------------
-RAMPA = " .:-=+*#%@"
-GAMA_ESCURO, GAMA_CLARO = 1.4, 0.45
-NIVEIS = 14   # níveis de opacidade dos caracteres (mais tons além da rampa)
-OPAC_MIN = 0.12   # opacidade do caractere mais fraco
-FORCA_LUZ = 0.75   # 0 = sem correção de luz, 1 = correção total
+# ---- Desenho: mesa vista de cima (teclado, caneca, bloco, celular, mouse) ----
+# Classes de cor: borda (contornos), value (legendas), key (destaque),
+# add (verde) e dots (detalhes apagados).
+
+UNIDADE = 6   # largura, em caracteres, de uma tecla 1u
+
+# Layout ANSI 60% + linha de F: (legenda, largura em unidades). 15u por linha.
+TECLADO = [
+    [("Esc", 1)] + [(f"F{i}", 1) for i in range(1, 13)] + [("Del", 2)],
+    [(c, 1) for c in "`1234567890-="] + [("<--", 2)],
+    [("Tab", 1.5)] + [(c, 1) for c in "QWERTYUIOP[]"] + [("\\", 1.5)],
+    [("Caps", 1.75)] + [(c, 1) for c in "ASDFGHJKL;'"] + [("Enter", 2.25)],
+    [("Shift", 2.25)] + [(c, 1) for c in "ZXCVBNM,./"] + [("Shift", 2.75)],
+    [("Ctrl", 1.25), ("Win", 1.25), ("Alt", 1.25), ("", 6.25),
+     ("Alt", 1.25), ("Fn", 1.25), ("Menu", 1.25), ("Ctrl", 1.25)],
+]
+DESTAQUE = {"Esc", "Enter", "F", "C"}   # legendas coloridas (F e C = suas iniciais)
+
+BLOCO = [
+    " o   o   o   o   o   o   o ",
+    ".-------------------------.",
+    "|  TODO                   |",
+    "|  ~~~~                   |",
+    "|  [x] spring boot api    |",
+    "|  [x] 2fa (totp)         |",
+    "|  [x] docker + ci        |",
+    "|  [x] trivy scan         |",
+    "|  [ ] deploy no gcp      |",
+    "|  [ ] mais cafe          |",
+    "|                         |",
+    "'-------------------------'",
+]
+
+CANECA = [
+    r"      (   (       ",
+    r"       )   )      ",
+    r"      (   (       ",
+    r"    .-'''''-.     ",
+    r"   /  .---.  \__  ",
+    r"  |  ( ~~~ )  |  )",
+    r"  |   '---'   |_/ ",
+    r"   \         /    ",
+    r"    '-.___.-'     ",
+]
+
+CELULAR = [
+    ".-----------.",
+    "|  .-----.  |",
+    "| | 09:41 | |",
+    "| |       | |",
+    "| | $ git | |",
+    "| |  push | |",
+    "| |   OK  | |",
+    "| '-------' |",
+    "|    ( )    |",
+    "'-----------'",
+]
+
+MOUSE = [
+    r"   .----|----.   ",
+    r"  /     |     \  ",
+    r" |      |      | ",
+    r" |     [ ]     | ",
+    r" |      |      | ",
+    r" |------'------| ",
+    r" |             | ",
+    r" |             | ",
+    r"  \           /  ",
+    r"   '---------'   ",
+]
 
 
-def mascara_pessoa(im):
-    """Separa a pessoa do fundo: remove verde (árvores) e branco (parede) e
-    limita a um formato de cabeça + ombros."""
-    w, h = im.size
-    cor = Image.new("L", (w, h))
-    px, mp = im.load(), cor.load()
-    for y in range(h):
-        for x in range(w):
-            r, g, b = px[x, y]
-            mx, mn = max(r, g, b), min(r, g, b)
-            fundo = (g > r + 3 and g > b) or (mx > 170 and mx - mn < 40)
-            mp[x, y] = 0 if fundo else 255
-    cor = cor.filter(ImageFilter.MedianFilter(7))
+class Tela:
+    """Grade de caracteres; cada posição guarda (caractere, classe de cor)."""
 
-    forma = Image.new("L", (w, h), 0)
-    d = ImageDraw.Draw(forma)
-    d.ellipse((w * 0.12, h * 0.00, w * 0.89, h * 0.80), fill=255)    # cabeça
-    d.rectangle((w * 0.24, h * 0.55, w * 0.80, h * 0.85), fill=255)  # pescoço
-    d.ellipse((w * -0.25, h * 0.74, w * 1.25, h * 1.80), fill=255)   # ombros
-    return Image.composite(cor, forma.point(lambda _: 0), forma)
+    def __init__(self, largura, altura):
+        self.w, self.h = largura, altura
+        self.g = [[(" ", None) for _ in range(largura)] for _ in range(altura)]
 
+    def put(self, x, y, ch, cls):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.g[y][x] = (ch, cls)
 
-def equalizar_luz(cinza, mascara, forca=0.6):
-    """Compensa luz desigual (um lado do rosto mais escuro) dividindo a imagem
-    pela sua versão muito borrada; 'forca' mistura com o original."""
-    w, h = cinza.size
-    preenchida = Image.composite(cinza, Image.new("L", (w, h), 128), mascara)
-    luz = preenchida.filter(ImageFilter.GaussianBlur(w * 0.10))
-    out = Image.new("L", (w, h))
-    pc, pl, po = cinza.load(), luz.load(), out.load()
-    for y in range(h):
-        for x in range(w):
-            norm = min(255, pc[x, y] * 128 / max(pl[x, y], 1))
-            po[x, y] = int(pc[x, y] * (1 - forca) + norm * forca)
-    return out
+    def texto(self, x, y, s, cls):
+        for i, ch in enumerate(s):
+            if ch != " ":
+                self.put(x + i, y, ch, cls)
+
+    def bloco(self, x, y, linhas, cls, cor=None):
+        """Desenha várias linhas; 'cor(ch, linha, i)' pode trocar a classe de um caractere."""
+        for j, l in enumerate(linhas):
+            for i, ch in enumerate(l):
+                if ch != " ":
+                    self.put(x + i, y + j, ch, (cor(ch, l, i) if cor else None) or cls)
+
+    def linhas(self):
+        out = []
+        for linha in self.g:
+            while linha and linha[-1][0] == " ":
+                linha = linha[:-1]
+            out.append(linha)
+        while out and not out[-1]:
+            out.pop()
+        return out
 
 
-def retrato_ascii(caminho, cols=ASCII_COLS, rows=ASCII_ROWS, inverter=False):
-    rgb = Image.open(caminho).convert("RGB")
-    mascara = mascara_pessoa(rgb)
-    # Contraste calibrado só no rosto, para destacar olhos, sobrancelhas e boca.
-    w, h = rgb.size
-    rosto = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(rosto).ellipse((w * 0.22, h * 0.25, w * 0.80, h * 0.75), fill=255)
-    cinza = equalizar_luz(rgb.convert("L"), mascara, forca=FORCA_LUZ)
-    cinza = ImageOps.autocontrast(cinza, cutoff=(1, 2), mask=rosto)
-    cinza = cinza.filter(ImageFilter.UnsharpMask(radius=4, percent=160, threshold=1))
+def desenhar_teclado(t, x0, y0):
+    """Desenha o teclado com a carcaça em volta; devolve a altura usada."""
+    larg = 15 * UNIDADE
+    alt = len(TECLADO) * 3 + 3          # 3 linhas por tecla + folga + bordas
+    t.texto(x0, y0, "." + "-" * (larg + 1) + ".", "borda")
+    for j in range(1, alt - 1):
+        t.put(x0, y0 + j, "|", "borda")
+        t.put(x0 + larg + 2, y0 + j, "|", "borda")
+    t.texto(x0, y0 + alt - 1, "'" + "-" * (larg + 1) + "'", "borda")
 
-    cinza = cinza.resize((cols, rows), Image.LANCZOS)
-    mascara = mascara.resize((cols, rows), Image.LANCZOS)
-    pc, pm = cinza.load(), mascara.load()
-    n = len(RAMPA) - 1
-    linhas = []
-    for y in range(rows):
-        linha = []
-        for x in range(cols):
-            if pm[x, y] < 128:
-                linha.append((" ", 0))
-                continue
-            v = pc[x, y] / 255
-            # curva de contraste: separa olhos/sobrancelhas/boca do tom da pele
-            if inverter:          # tema claro: escuro = caractere denso
-                v = (1 - v) ** GAMA_CLARO
-            else:
-                v = v ** GAMA_ESCURO
-            char = RAMPA[1 + round((0.05 + 0.95 * v) * (n - 1))]
-            nivel = 1 + round(v * (NIVEIS - 1))   # intensidade da cor
-            linha.append((char, nivel))
-        while linha and linha[-1][0] == " ":
-            linha.pop()
-        linhas.append(linha)
-    return linhas
+    for r, fila in enumerate(TECLADO):
+        y = y0 + 1 + r * 3 + (1 if r > 0 else 0)   # espaço extra abaixo da linha de F
+        u = 0.0
+        for legenda, tam in fila:
+            ini = x0 + 2 + round(u * UNIDADE)
+            w = round((u + tam) * UNIDADE) - round(u * UNIDADE) - 1   # 1 coluna de folga
+            t.texto(ini, y, "." + "-" * (w - 2) + ".", "borda")
+            t.put(ini, y + 1, "|", "borda")
+            t.put(ini + w - 1, y + 1, "|", "borda")
+            t.texto(ini, y + 2, "'" + "-" * (w - 2) + "'", "borda")
+            if legenda:
+                cls = "key" if legenda in DESTAQUE else "value"
+                lx = ini + 1 + max(0, (w - 2 - len(legenda)) // 2)
+                t.texto(lx, y + 1, legenda[: w - 2], cls)
+            u += tam
+    return alt
+
+
+def desenho():
+    largura = 15 * UNIDADE + 3
+    t = Tela(largura, 60)
+
+    # topo: bloco de anotações (esq.), caneca (dir.) e o cabo do teclado no meio
+    def cor_bloco(ch, l, i):
+        if "[x]" in l and l.index("[x]") <= i < l.index("[x]") + 3:
+            return "add"
+        if l.startswith("|") and 0 < i < len(l) - 1:
+            return "key" if ch == "~" or "TODO" in l else "value"
+        return None
+
+    t.bloco(2, 0, BLOCO, "borda", cor_bloco)
+    t.bloco(largura - 22, 2, CANECA, "borda",
+            lambda ch, l, i: "dots" if l.strip()[0] in "()" else "key" if ch == "~" else None)
+
+    y_tec = 14
+    cx = 15 * UNIDADE // 2 + 2
+    cabo = [(0, "|"), (0, "|"), (1, "\\"), (2, "|"), (2, "|"), (2, "|"), (1, "/"),
+            (0, "|"), (-1, "/"), (-2, "|"), (-2, "|"), (-1, "\\"), (0, "|"), (0, "|")]
+    for j, (dx, ch) in enumerate(cabo):
+        t.put(cx + dx, j, ch, "dots")
+
+    alt = desenhar_teclado(t, 0, y_tec)
+
+    # baixo: celular (esq.) e mouse (dir.)
+    y_baixo = y_tec + alt + 2
+    t.bloco(8, y_baixo, CELULAR, "borda",
+            lambda ch, l, i: "add" if "OK" in l and ch in "OK" else
+                             "value" if l.startswith("| |") and 3 < i < len(l) - 4 else None)
+    t.bloco(largura - 28, y_baixo, MOUSE, "borda",
+            lambda ch, l, i: "key" if ch in "[]" else None)
+    return t.linhas()
 
 
 # ---- Dados dinâmicos --------------------------------------------------------
@@ -254,14 +338,15 @@ def construir_linhas(stats):
     return linhas
 
 
-def svg(tema, ascii_linhas, linhas):
+def svg(tema, desenho_linhas, linhas):
     c = TEMAS[tema]
     altura_linha = 20
     topo = 30
     x_ascii = 15
-    x_painel = x_ascii + int(ASCII_COLS * ASCII_FONTE * 0.61) + 30
+    cols = max(len(l) for l in desenho_linhas)
+    x_painel = x_ascii + int(cols * DESENHO_FONTE * 0.61) + 30
     largura = x_painel + int(LARGURA_PAINEL * 9.8) + 25
-    altura = max(topo + len(linhas) * altura_linha, 20 + len(ascii_linhas) * ASCII_LINHA) + 15
+    altura = max(topo + len(linhas) * altura_linha, 20 + len(desenho_linhas) * DESENHO_LINHA) + 15
 
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" font-family="ConsolasFallback,Consolas,'
@@ -270,29 +355,27 @@ def svg(tema, ascii_linhas, linhas):
         "@font-face{src:local('Consolas'),local('Consolas Bold');font-family:'ConsolasFallback';"
         "font-display:swap;-webkit-size-adjust:109%;size-adjust:109%;}",
         f".key{{fill:{c['key']};}} .value{{fill:{c['value']};}} .dots{{fill:{c['dots']};}}",
-        f".text{{fill:{c['text']};}} .ascii{{fill:{c['ascii']};}}",
-        " ".join(f".a{k}{{fill-opacity:{OPAC_MIN + (1 - OPAC_MIN) * (k - 1) / (NIVEIS - 1):.2f};}}"
-                 for k in range(1, NIVEIS + 1)),
+        f".text{{fill:{c['text']};}} .add{{fill:{c['add']};}} .borda{{fill:{c['borda']};}}",
         "text,tspan{white-space:pre;}",
         "</style>",
         f'<rect width="{largura}px" height="{altura}px" fill="{c["bg"]}" rx="15"/>',
-        f'<text x="{x_ascii}" y="{topo}" class="ascii" font-size="{ASCII_FONTE}px">',
+        f'<text x="{x_ascii}" y="{topo}" font-size="{DESENHO_FONTE}px">',
     ]
-    for i, l in enumerate(ascii_linhas):
-        # agrupa caracteres vizinhos com a mesma intensidade num único <tspan>
-        partes, atual, nivel = [], "", None
-        for ch, nv in l:
+    for i, l in enumerate(desenho_linhas):
+        # agrupa caracteres vizinhos da mesma cor num único <tspan>
+        partes, atual, cls = [], "", None
+        for ch, k in l:
             if ch == " ":
-                nv = nivel  # espaço não muda a cor
-            if nv != nivel and atual:
-                partes.append((nivel, atual))
+                k = cls  # espaço não muda a cor
+            if k != cls and atual:
+                partes.append((cls, atual))
                 atual = ""
             atual += ch
-            nivel = nv
+            cls = k
         if atual:
-            partes.append((nivel, atual))
-        spans = "".join(f'<tspan class="a{nv or 1}">{escape(t)}</tspan>' for nv, t in partes)
-        out.append(f'<tspan x="{x_ascii}" y="{22 + i * ASCII_LINHA}">{spans}</tspan>')
+            partes.append((cls, atual))
+        spans = "".join(f'<tspan class="{k or "borda"}">{escape(t)}</tspan>' for k, t in partes)
+        out.append(f'<tspan x="{x_ascii}" y="{22 + i * DESENHO_LINHA}">{spans}</tspan>')
     out.append("</text>")
 
     out.append(f'<text x="{x_painel}" y="{topo}" class="text">')
@@ -307,10 +390,10 @@ def svg(tema, ascii_linhas, linhas):
 def main():
     base = os.path.dirname(os.path.abspath(__file__))
     linhas = construir_linhas(estatisticas())
+    desenho_linhas = desenho()
     for tema in TEMAS:
-        ascii_linhas = retrato_ascii(os.path.join(base, FOTO), inverter=tema.startswith("light"))
         with open(os.path.join(base, tema), "w", encoding="utf-8") as f:
-            f.write(svg(tema, ascii_linhas, linhas))
+            f.write(svg(tema, desenho_linhas, linhas))
         print("gerado:", tema)
 
 
