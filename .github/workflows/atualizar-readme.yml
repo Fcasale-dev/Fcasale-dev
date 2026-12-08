@@ -1,0 +1,31 @@
+name: Atualizar README
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # todo dia às 03:00 (horário de Brasília)
+  workflow_dispatch:
+  push:
+    paths: ["gerar_readme.py", "foto.png"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python gerar_readme.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dark_mode.svg light_mode.svg
+          git diff --cached --quiet || git commit -m "Atualiza estatísticas do README"
+          git push
