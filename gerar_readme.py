@@ -11,8 +11,10 @@ Uso:
 Edite o dicionário PERFIL abaixo para mudar os textos.
 """
 import datetime as dt
+import hashlib
 import json
 import os
+import re
 import urllib.request
 from html import escape
 
@@ -410,14 +412,35 @@ def svg(tema, desenho_linhas, linhas):
     return "\n".join(out)
 
 
+def atualizar_readme(base, conteudo):
+    """Coloca '?v=<hash do cartão>' nos links das imagens do README.md.
+    Quando um número muda, o link muda junto e o navegador/GitHub baixa a
+    imagem nova em vez de mostrar a versão antiga guardada em cache."""
+    caminho = os.path.join(base, "README.md")
+    if not os.path.exists(caminho):
+        return
+    versao = hashlib.sha1(conteudo.encode()).hexdigest()[:10]
+    with open(caminho, encoding="utf-8") as f:
+        readme = f.read()
+    novo = re.sub(r'((?:src|srcset)="(?:dark|light)_mode\.svg)(\?v=[0-9a-f]*)?"', rf'\1?v={versao}"', readme)
+    if novo != readme:
+        with open(caminho, "w", encoding="utf-8") as f:
+            f.write(novo)
+        print("README.md atualizado: v =", versao)
+
+
 def main():
     base = os.path.dirname(os.path.abspath(__file__))
     linhas = construir_linhas(estatisticas())
     desenho_linhas = desenho()
+    gerados = ""
     for tema in TEMAS:
+        conteudo = svg(tema, desenho_linhas, linhas)
+        gerados += conteudo
         with open(os.path.join(base, tema), "w", encoding="utf-8") as f:
-            f.write(svg(tema, desenho_linhas, linhas))
+            f.write(conteudo)
         print("gerado:", tema)
+    atualizar_readme(base, gerados)
 
 
 if __name__ == "__main__":
