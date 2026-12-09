@@ -1,14 +1,8 @@
 #!/usr/bin/env python3
 """
-Gera dark_mode.svg e light_mode.svg: uma mesa vista de cima em ASCII
-(teclado, caneca, bloco de anotações, celular e mouse) ao lado de um painel
-de informações no estilo neofetch. Só usa a biblioteca padrão do Python.
+Gera dark_mode.svg e light_mode.svg (desenho ASCII + painel estilo neofetch).
 
-Uso:
-    python3 gerar_readme.py            # usa a API pública do GitHub para as estatísticas
-    GITHUB_TOKEN=xxx python3 gerar_readme.py   # (opcional) evita limite de requisições
-
-Edite o dicionário PERFIL abaixo para mudar os textos.
+    GITHUB_TOKEN=$(gh auth token) python3 gerar_readme.py
 """
 import datetime as dt
 import hashlib
@@ -20,8 +14,6 @@ from html import escape
 
 USUARIO = "Fcasale-dev"
 
-# ---- Configuração do painel -------------------------------------------------
-# Data de início usada no "Uptime" (troque pela sua data de nascimento).
 NASCIMENTO = dt.date(2002, 5, 7)
 
 PERFIL = [
@@ -51,8 +43,8 @@ PERFIL = [
     ("stats",),
 ]
 
-LARGURA_PAINEL = 62          # caracteres por linha do painel
-DESENHO_FONTE, DESENHO_LINHA = 9, 10.8   # px (fonte e altura de linha do desenho)
+LARGURA_PAINEL = 62
+DESENHO_FONTE, DESENHO_LINHA = 9, 10.8  # px
 
 TEMAS = {
     "dark_mode.svg": dict(bg="#161b22", text="#c9d1d9", key="#ffa657",
@@ -63,13 +55,9 @@ TEMAS = {
                            borda="#57606a"),
 }
 
-# ---- Desenho: mesa vista de cima (teclado, caneca, bloco, celular, mouse) ----
-# Classes de cor: borda (contornos), value (legendas), key (destaque),
-# add (verde) e dots (detalhes apagados).
+UNIDADE = 6  # colunas por tecla 1u
 
-UNIDADE = 6   # largura, em caracteres, de uma tecla 1u
-
-# Layout ANSI 60% + linha de F: (legenda, largura em unidades). 15u por linha.
+# ANSI 60% + linha de F; (legenda, largura em u), 15u por linha
 TECLADO = [
     [("Esc", 1)] + [(f"F{i}", 1) for i in range(1, 13)] + [("Del", 2)],
     [(c, 1) for c in "`1234567890-="] + [("<--", 2)],
@@ -79,7 +67,7 @@ TECLADO = [
     [("Ctrl", 1.25), ("Win", 1.25), ("Alt", 1.25), ("", 6.25),
      ("Alt", 1.25), ("Fn", 1.25), ("Menu", 1.25), ("Ctrl", 1.25)],
 ]
-DESTAQUE = {"Esc", "Enter", "F", "C"}   # legendas coloridas (F e C = suas iniciais)
+DESTAQUE = {"Esc", "Enter", "F", "C"}
 
 BLOCO = [
     " o   o   o   o   o   o   o ",
@@ -91,21 +79,20 @@ BLOCO = [
     "|  [x] docker + ci        |",
     "|  [x] trivy scan         |",
     "|  [ ] deploy no gcp      |",
-    "|  [ ] mais cafe          |",
+    "|  [ ] apagar o git blame |",
     "|                         |",
     "'-------------------------'",
 ]
 
-CANECA = [
-    r"      (   (       ",
-    r"       )   )      ",
-    r"      (   (       ",
-    r"    .-'''''-.     ",
-    r"   /  .---.  \__  ",
-    r"  |  ( ~~~ )  |  )",
-    r"  |   '---'   |_/ ",
-    r"   \         /    ",
-    r"    '-.___.-'     ",
+LAPIDE = [
+    r"     .-------.     ",
+    r"    /         \    ",
+    r"   |  R.I.P.   |   ",
+    r"   |           |   ",
+    r"   |   PROD    |   ",
+    r"   |  deploy   |   ",
+    r"   |  sex 18h  |   ",
+    r"\|/|___________|\|/",
 ]
 
 CELULAR = [
@@ -136,7 +123,6 @@ MOUSE = [
 
 
 class Tela:
-    """Grade de caracteres; cada posição guarda (caractere, classe de cor)."""
 
     def __init__(self, largura, altura):
         self.w, self.h = largura, altura
@@ -152,7 +138,6 @@ class Tela:
                 self.put(x + i, y, ch, cls)
 
     def bloco(self, x, y, linhas, cls, cor=None):
-        """Desenha várias linhas; 'cor(ch, linha, i)' pode trocar a classe de um caractere."""
         for j, l in enumerate(linhas):
             for i, ch in enumerate(l):
                 if ch != " ":
@@ -170,9 +155,8 @@ class Tela:
 
 
 def desenhar_teclado(t, x0, y0):
-    """Desenha o teclado com a carcaça em volta; devolve a altura usada."""
     larg = 15 * UNIDADE
-    alt = len(TECLADO) * 3 + 3          # 3 linhas por tecla + folga + bordas
+    alt = len(TECLADO) * 3 + 3
     t.texto(x0, y0, "." + "-" * (larg + 1) + ".", "borda")
     for j in range(1, alt - 1):
         t.put(x0, y0 + j, "|", "borda")
@@ -180,11 +164,11 @@ def desenhar_teclado(t, x0, y0):
     t.texto(x0, y0 + alt - 1, "'" + "-" * (larg + 1) + "'", "borda")
 
     for r, fila in enumerate(TECLADO):
-        y = y0 + 1 + r * 3 + (1 if r > 0 else 0)   # espaço extra abaixo da linha de F
+        y = y0 + 1 + r * 3 + (1 if r > 0 else 0)  # folga abaixo da linha de F
         u = 0.0
         for legenda, tam in fila:
             ini = x0 + 2 + round(u * UNIDADE)
-            w = round((u + tam) * UNIDADE) - round(u * UNIDADE) - 1   # 1 coluna de folga
+            w = round((u + tam) * UNIDADE) - round(u * UNIDADE) - 1
             t.texto(ini, y, "." + "-" * (w - 2) + ".", "borda")
             t.put(ini, y + 1, "|", "borda")
             t.put(ini + w - 1, y + 1, "|", "borda")
@@ -201,7 +185,6 @@ def desenho():
     largura = 15 * UNIDADE + 3
     t = Tela(largura, 60)
 
-    # topo: bloco de anotações (esq.), caneca (dir.) e o cabo do teclado no meio
     def cor_bloco(ch, l, i):
         if "[x]" in l and l.index("[x]") <= i < l.index("[x]") + 3:
             return "add"
@@ -210,8 +193,14 @@ def desenho():
         return None
 
     t.bloco(2, 0, BLOCO, "borda", cor_bloco)
-    t.bloco(largura - 22, 2, CANECA, "borda",
-            lambda ch, l, i: "dots" if l.strip()[0] in "()" else "key" if ch == "~" else None)
+    def cor_lapide(ch, l, i):
+        if l is LAPIDE[-1]:
+            return "add" if i < 3 or i > 15 else None
+        if ch.isalnum() or ch == ".":
+            return "key" if "R.I.P" in l else "value" if l.startswith("   |") else None
+        return None
+
+    t.bloco(largura - 22, 2, LAPIDE, "borda", cor_lapide)
 
     y_tec = 14
     cx = 15 * UNIDADE // 2 + 2
@@ -222,7 +211,6 @@ def desenho():
 
     alt = desenhar_teclado(t, 0, y_tec)
 
-    # baixo: celular (esq.) e mouse (dir.)
     y_baixo = y_tec + alt + 2
     t.bloco(8, y_baixo, CELULAR, "borda",
             lambda ch, l, i: "add" if "OK" in l and ch in "OK" else
@@ -232,7 +220,6 @@ def desenho():
     return t.linhas()
 
 
-# ---- Dados dinâmicos --------------------------------------------------------
 def uptime(inicio):
     hoje = dt.date.today()
     anos = hoje.year - inicio.year
@@ -250,11 +237,7 @@ def uptime(inicio):
 
 
 def contribuicoes_ultimo_ano():
-    """Contribuições dos últimos 12 meses (o número do gráfico verde do perfil).
-    Só existe na API GraphQL, que exige token: na Action o GITHUB_TOKEN já vem pronto;
-    para rodar no seu PC use: GITHUB_TOKEN=$(gh auth token) python3 gerar_readme.py
-    Commits em repositórios privados só entram se 'Private contributions' estiver
-    ativado em Contribution settings, no seu perfil."""
+    # só existe no GraphQL, que exige token; privados dependem de "Private contributions"
     token = os.environ.get("GITHUB_TOKEN")
     if not token:
         return "-"
@@ -278,7 +261,6 @@ def api(url):
 
 
 def estatisticas():
-    """Tudo aqui é buscado na API do GitHub a cada execução: nada para editar à mão."""
     vazio = {"Repos": "-", "Commits": "-", "Followers": "-", "Contrib": "-", "Top": "-"}
     try:
         user = api(f"https://api.github.com/users/{USUARIO}")
@@ -297,7 +279,6 @@ def estatisticas():
             contrib = contribuicoes_ultimo_ano()
         except Exception:
             contrib = "-"
-        # linguagens mais usadas = linguagem principal dos seus repositórios (sem forks)
         contagem = {}
         for r in repos:
             if r.get("language") and not r.get("fork"):
@@ -310,14 +291,12 @@ def estatisticas():
             "Contrib": contrib,
             "Top": ", ".join(top) or "-",
         }
-    except Exception as e:  # sem internet / limite da API
+    except Exception as e:
         print("Aviso: não foi possível buscar estatísticas:", e)
         return vazio
 
 
-# ---- Montagem do SVG --------------------------------------------------------
 def linha_item(chave, valor):
-    """'. Chave: ...... valor' ocupando LARGURA_PAINEL colunas."""
     pontos = LARGURA_PAINEL - len(chave) - len(str(valor)) - 5
     pontos = max(pontos, 1)
     return [("dots", ". "), ("key", chave), ("text", ":"),
@@ -325,7 +304,6 @@ def linha_item(chave, valor):
 
 
 def linha_dupla(a, b):
-    """Duas estatísticas na mesma linha, separadas por |."""
     meia = (LARGURA_PAINEL - 3) // 2
     out = []
     for i, (k, v) in enumerate((a, b)):
@@ -387,11 +365,10 @@ def svg(tema, desenho_linhas, linhas):
         f'<text x="{x_ascii}" y="{topo}" font-size="{DESENHO_FONTE}px">',
     ]
     for i, l in enumerate(desenho_linhas):
-        # agrupa caracteres vizinhos da mesma cor num único <tspan>
         partes, atual, cls = [], "", None
         for ch, k in l:
             if ch == " ":
-                k = cls  # espaço não muda a cor
+                k = cls
             if k != cls and atual:
                 partes.append((cls, atual))
                 atual = ""
@@ -413,9 +390,7 @@ def svg(tema, desenho_linhas, linhas):
 
 
 def atualizar_readme(base, conteudo):
-    """Coloca '?v=<hash do cartão>' nos links das imagens do README.md.
-    Quando um número muda, o link muda junto e o navegador/GitHub baixa a
-    imagem nova em vez de mostrar a versão antiga guardada em cache."""
+    # ?v=<hash> fura o cache do camo do GitHub quando o SVG muda
     caminho = os.path.join(base, "README.md")
     if not os.path.exists(caminho):
         return
