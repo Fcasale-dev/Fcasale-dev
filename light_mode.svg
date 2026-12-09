@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" font-family="ConsolasFallback,Consolas,'Courier New',monospace" width="1187px" height="565px" font-size="16px">
+<svg xmlns="http://www.w3.org/2000/svg" font-family="ConsolasFallback,Consolas,'Courier New',monospace" width="1187px" height="625px" font-size="16px">
 <style>
 @font-face{src:local('Consolas'),local('Consolas Bold');font-family:'ConsolasFallback';font-display:swap;-webkit-size-adjust:109%;size-adjust:109%;}
 .key{fill:#953800;} .value{fill:#0a3069;} .dots{fill:#c2cfde;}
 .text{fill:#24292f;} .add{fill:#1a7f37;} .borda{fill:#57606a;}
 text,tspan{white-space:pre;}
 </style>
-<rect width="1187px" height="565px" fill="#f6f8fa" rx="15"/>
+<rect width="1187px" height="625px" fill="#f6f8fa" rx="15"/>
 <text x="15" y="30" font-size="9px">
 <tspan x="15" y="22.0"><tspan class="borda">   </tspan><tspan class="borda">o   o   o   o   o   o   o                   </tspan><tspan class="dots">|</tspan></tspan>
 <tspan x="15" y="32.8"><tspan class="borda">  </tspan><tspan class="borda">.-------------------------.                  </tspan><tspan class="dots">|</tspan></tspan>
@@ -59,7 +59,7 @@ text,tspan{white-space:pre;}
 <tspan x="555" y="30"><tspan class="text">felipe@fcasale-dev </tspan><tspan class="dots">-------------------------------------------</tspan></tspan>
 <tspan x="555" y="50"><tspan class="dots">. </tspan><tspan class="key">OS</tspan><tspan class="text">:</tspan><tspan class="dots"> ............................. </tspan><tspan class="value">Linux, Windows 11, Android</tspan></tspan>
 <tspan x="555" y="70"><tspan class="dots">. </tspan><tspan class="key">Uptime</tspan><tspan class="text">:</tspan><tspan class="dots"> ......................... </tspan><tspan class="value">24 years, 7 months, 2 days</tspan></tspan>
-<tspan x="555" y="90"><tspan class="dots">. </tspan><tspan class="key">Host</tspan><tspan class="text">:</tspan><tspan class="dots"> .................................... </tspan><tspan class="value">Backend Developer</tspan></tspan>
+<tspan x="555" y="90"><tspan class="dots">. </tspan><tspan class="key">Host</tspan><tspan class="text">:</tspan><tspan class="dots"> ........... </tspan><tspan class="value">IT Infra Technician @ UFSCar · Backend Dev</tspan></tspan>
 <tspan x="555" y="110"><tspan class="dots">. </tspan><tspan class="key">Kernel</tspan><tspan class="text">:</tspan><tspan class="dots"> ............................ </tspan><tspan class="value">Java 21 · Spring Boot 4</tspan></tspan>
 <tspan x="555" y="130"><tspan class="dots">. </tspan><tspan class="key">IDE</tspan><tspan class="text">:</tspan><tspan class="dots"> ...................... </tspan><tspan class="value">VS Code, Eclipse, Android Studio</tspan></tspan>
 <tspan x="555" y="150"><tspan class="dots">. </tspan></tspan>
@@ -71,16 +71,19 @@ text,tspan{white-space:pre;}
 <tspan x="555" y="270"><tspan class="dots">. </tspan><tspan class="key">Database</tspan><tspan class="text">:</tspan><tspan class="dots"> ................................. </tspan><tspan class="value">MySQL, IndexedDB</tspan></tspan>
 <tspan x="555" y="290"><tspan class="dots">. </tspan><tspan class="key">Security</tspan><tspan class="text">:</tspan><tspan class="dots"> ................. </tspan><tspan class="value">JWT, 2FA (TOTP), BCrypt, AES-GCM</tspan></tspan>
 <tspan x="555" y="310"><tspan class="dots">. </tspan><tspan class="key">Testing</tspan><tspan class="text">:</tspan><tspan class="dots"> ....................... </tspan><tspan class="value">JUnit, node:test, Puppeteer</tspan></tspan>
-<tspan x="555" y="330"><tspan class="dots">. </tspan><tspan class="key">DevOps</tspan><tspan class="text">:</tspan><tspan class="dots"> ........... </tspan><tspan class="value">Docker, GitHub Actions, GitLab CI, Trivy</tspan></tspan>
-<tspan x="555" y="350"><tspan class="dots">. </tspan><tspan class="key">Cloud</tspan><tspan class="text">:</tspan><tspan class="dots"> .................... </tspan><tspan class="value">Google Cloud, Tailscale, systemd</tspan></tspan>
-<tspan x="555" y="370"><tspan class="dots">. </tspan><tspan class="key">Tools</tspan><tspan class="text">:</tspan><tspan class="dots"> ................................... </tspan><tspan class="value">Git, Maven, Figma</tspan></tspan>
-<tspan x="555" y="390"><tspan class="dots">. </tspan></tspan>
-<tspan x="555" y="410"><tspan class="text">- Contact </tspan><tspan class="dots">----------------------------------------------------</tspan></tspan>
-<tspan x="555" y="430"><tspan class="dots">. </tspan><tspan class="key">Email</tspan><tspan class="text">:</tspan><tspan class="dots"> ............................ </tspan><tspan class="value">felipecasale75@gmail.com</tspan></tspan>
+<tspan x="555" y="330"><tspan class="dots">. </tspan><tspan class="key">Virtualization</tspan><tspan class="text">:</tspan><tspan class="dots"> ................. </tspan><tspan class="value">Proxmox VE, VMware vCenter</tspan></tspan>
+<tspan x="555" y="350"><tspan class="dots">. </tspan><tspan class="key">Containers</tspan><tspan class="text">:</tspan><tspan class="dots"> ............................. </tspan><tspan class="value">Docker, Kubernetes</tspan></tspan>
+<tspan x="555" y="370"><tspan class="dots">. </tspan><tspan class="key">Automation</tspan><tspan class="text">:</tspan><tspan class="dots"> .................................. </tspan><tspan class="value">Ansible, Bash</tspan></tspan>
+<tspan x="555" y="390"><tspan class="dots">. </tspan><tspan class="key">DevOps</tspan><tspan class="text">:</tspan><tspan class="dots"> ................... </tspan><tspan class="value">GitHub Actions, GitLab CI, Trivy</tspan></tspan>
+<tspan x="555" y="410"><tspan class="dots">. </tspan><tspan class="key">Cloud</tspan><tspan class="text">:</tspan><tspan class="dots"> .................... </tspan><tspan class="value">Google Cloud, Tailscale, systemd</tspan></tspan>
+<tspan x="555" y="430"><tspan class="dots">. </tspan><tspan class="key">Tools</tspan><tspan class="text">:</tspan><tspan class="dots"> ................................... </tspan><tspan class="value">Git, Maven, Figma</tspan></tspan>
 <tspan x="555" y="450"><tspan class="dots">. </tspan></tspan>
-<tspan x="555" y="470"><tspan class="text">- GitHub Stats </tspan><tspan class="dots">-----------------------------------------------</tspan></tspan>
-<tspan x="555" y="490"><tspan class="dots">. </tspan><tspan class="key">Repos</tspan><tspan class="text">:</tspan><tspan class="dots"> .................. </tspan><tspan class="value">18</tspan><tspan class="text"> | </tspan><tspan class="key">Commits</tspan><tspan class="text">:</tspan><tspan class="dots"> ................ </tspan><tspan class="value">250</tspan></tspan>
-<tspan x="555" y="510"><tspan class="dots">. </tspan><tspan class="key">Followers</tspan><tspan class="text">:</tspan><tspan class="dots"> ............... </tspan><tspan class="value">2</tspan><tspan class="text"> | </tspan><tspan class="key">Contributions (1y)</tspan><tspan class="text">:</tspan><tspan class="dots"> ..... </tspan><tspan class="value">125</tspan></tspan>
-<tspan x="555" y="530"><tspan class="dots">. </tspan><tspan class="key">Top Languages</tspan><tspan class="text">:</tspan><tspan class="dots"> .................... </tspan><tspan class="value">HTML, Python, JavaScript</tspan></tspan>
+<tspan x="555" y="470"><tspan class="text">- Contact </tspan><tspan class="dots">----------------------------------------------------</tspan></tspan>
+<tspan x="555" y="490"><tspan class="dots">. </tspan><tspan class="key">Email</tspan><tspan class="text">:</tspan><tspan class="dots"> ............................ </tspan><tspan class="value">felipecasale75@gmail.com</tspan></tspan>
+<tspan x="555" y="510"><tspan class="dots">. </tspan></tspan>
+<tspan x="555" y="530"><tspan class="text">- GitHub Stats </tspan><tspan class="dots">-----------------------------------------------</tspan></tspan>
+<tspan x="555" y="550"><tspan class="dots">. </tspan><tspan class="key">Repos</tspan><tspan class="text">:</tspan><tspan class="dots"> .................. </tspan><tspan class="value">19</tspan><tspan class="text"> | </tspan><tspan class="key">Commits</tspan><tspan class="text">:</tspan><tspan class="dots"> ................ </tspan><tspan class="value">253</tspan></tspan>
+<tspan x="555" y="570"><tspan class="dots">. </tspan><tspan class="key">Followers</tspan><tspan class="text">:</tspan><tspan class="dots"> ............... </tspan><tspan class="value">2</tspan><tspan class="text"> | </tspan><tspan class="key">Contributions (1y)</tspan><tspan class="text">:</tspan><tspan class="dots"> ..... </tspan><tspan class="value">107</tspan></tspan>
+<tspan x="555" y="590"><tspan class="dots">. </tspan><tspan class="key">Top Languages</tspan><tspan class="text">:</tspan><tspan class="dots"> .................... </tspan><tspan class="value">HTML, Python, JavaScript</tspan></tspan>
 </text>
 </svg>
