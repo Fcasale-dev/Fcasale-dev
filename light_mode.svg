@@ -58,7 +58,7 @@ text,tspan{white-space:pre;}
 <text x="555" y="30" class="text">
 <tspan x="555" y="30"><tspan class="text">felipe@fcasale-dev </tspan><tspan class="dots">-------------------------------------------</tspan></tspan>
 <tspan x="555" y="50"><tspan class="dots">. </tspan><tspan class="key">OS</tspan><tspan class="text">:</tspan><tspan class="dots"> ............................. </tspan><tspan class="value">Linux, Windows 11, Android</tspan></tspan>
-<tspan x="555" y="70"><tspan class="dots">. </tspan><tspan class="key">Uptime</tspan><tspan class="text">:</tspan><tspan class="dots"> ......................... </tspan><tspan class="value">24 years, 7 months, 2 days</tspan></tspan>
+<tspan x="555" y="70"><tspan class="dots">. </tspan><tspan class="key">Uptime</tspan><tspan class="text">:</tspan><tspan class="dots"> ......................... </tspan><tspan class="value">24 years, 7 months, 3 days</tspan></tspan>
 <tspan x="555" y="90"><tspan class="dots">. </tspan><tspan class="key">Host</tspan><tspan class="text">:</tspan><tspan class="dots"> ........... </tspan><tspan class="value">IT Infra Technician @ UFSCar · Backend Dev</tspan></tspan>
 <tspan x="555" y="110"><tspan class="dots">. </tspan><tspan class="key">Kernel</tspan><tspan class="text">:</tspan><tspan class="dots"> ............................ </tspan><tspan class="value">Java 21 · Spring Boot 4</tspan></tspan>
 <tspan x="555" y="130"><tspan class="dots">. </tspan><tspan class="key">IDE</tspan><tspan class="text">:</tspan><tspan class="dots"> ...................... </tspan><tspan class="value">VS Code, Eclipse, Android Studio</tspan></tspan>
@@ -83,7 +83,7 @@ text,tspan{white-space:pre;}
 <tspan x="555" y="510"><tspan class="dots">. </tspan></tspan>
 <tspan x="555" y="530"><tspan class="text">- GitHub Stats </tspan><tspan class="dots">-----------------------------------------------</tspan></tspan>
 <tspan x="555" y="550"><tspan class="dots">. </tspan><tspan class="key">Repos</tspan><tspan class="text">:</tspan><tspan class="dots"> .................. </tspan><tspan class="value">19</tspan><tspan class="text"> | </tspan><tspan class="key">Commits</tspan><tspan class="text">:</tspan><tspan class="dots"> ................ </tspan><tspan class="value">256</tspan></tspan>
-<tspan x="555" y="570"><tspan class="dots">. </tspan><tspan class="key">Followers</tspan><tspan class="text">:</tspan><tspan class="dots"> ............... </tspan><tspan class="value">2</tspan><tspan class="text"> | </tspan><tspan class="key">Contributions (1y)</tspan><tspan class="text">:</tspan><tspan class="dots"> ..... </tspan><tspan class="value">110</tspan></tspan>
+<tspan x="555" y="570"><tspan class="dots">. </tspan><tspan class="key">Followers</tspan><tspan class="text">:</tspan><tspan class="dots"> ............... </tspan><tspan class="value">2</tspan><tspan class="text"> | </tspan><tspan class="key">Contributions (1y)</tspan><tspan class="text">:</tspan><tspan class="dots"> ..... </tspan><tspan class="value">114</tspan></tspan>
 <tspan x="555" y="590"><tspan class="dots">. </tspan><tspan class="key">Top Languages</tspan><tspan class="text">:</tspan><tspan class="dots"> .................... </tspan><tspan class="value">HTML, Python, JavaScript</tspan></tspan>
 </text>
 </svg>
