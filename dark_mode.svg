@@ -58,7 +58,7 @@ text,tspan{white-space:pre;}
 <text x="555" y="30" class="text">
 <tspan x="555" y="30"><tspan class="text">felipe@fcasale-dev </tspan><tspan class="dots">-------------------------------------------</tspan></tspan>
 <tspan x="555" y="50"><tspan class="dots">. </tspan><tspan class="key">OS</tspan><tspan class="text">:</tspan><tspan class="dots"> ............................. </tspan><tspan class="value">Linux, Windows 11, Android</tspan></tspan>
-<tspan x="555" y="70"><tspan class="dots">. </tspan><tspan class="key">Uptime</tspan><tspan class="text">:</tspan><tspan class="dots"> ......................... </tspan><tspan class="value">24 years, 7 months, 3 days</tspan></tspan>
+<tspan x="555" y="70"><tspan class="dots">. </tspan><tspan class="key">Uptime</tspan><tspan class="text">:</tspan><tspan class="dots"> ......................... </tspan><tspan class="value">24 years, 7 months, 4 days</tspan></tspan>
 <tspan x="555" y="90"><tspan class="dots">. </tspan><tspan class="key">Host</tspan><tspan class="text">:</tspan><tspan class="dots"> ........... </tspan><tspan class="value">IT Infra Technician @ UFSCar · Backend Dev</tspan></tspan>
 <tspan x="555" y="110"><tspan class="dots">. </tspan><tspan class="key">Kernel</tspan><tspan class="text">:</tspan><tspan class="dots"> ............................ </tspan><tspan class="value">Java 21 · Spring Boot 4</tspan></tspan>
 <tspan x="555" y="130"><tspan class="dots">. </tspan><tspan class="key">IDE</tspan><tspan class="text">:</tspan><tspan class="dots"> ...................... </tspan><tspan class="value">VS Code, Eclipse, Android Studio</tspan></tspan>
